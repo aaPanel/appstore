@@ -1,0 +1,26 @@
+services:
+  BT_SERVICE_NAME6:
+    image: docker.m.daocloud.io/getmeili/meilisearch:v${VERSION}
+    # development 模式才带内置 Web 管理界面；master key 固定，且仅监听容器内网卡
+    environment:
+      MEILI_ENV: development
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:?API 密钥不能为空，dev 模式下空密钥会放开全部接口}
+      MEILI_NO_ANALYTICS: "true"
+    ports:
+      - ${HOST_IP}:${MEILI_PORT}:7700
+    volumes:
+      - ${APP_PATH}/data:/meili_data
+    deploy:
+      resources:
+        limits:
+          cpus: ${CPUS}
+          memory: ${MEMORY_LIMIT}
+    restart: always
+    labels:
+      createdBy: "bt_apps"
+    networks:
+      - baota_net
+
+networks:
+  baota_net:
+    external: true

@@ -13237,5 +13237,46 @@
     {"key":"memory_limit","type":"number","default":null,"desc":"内存大小限制"}
   ],
   "volumes": {"cow": {"type": "path", "desc": "工作空间：技能、记忆、知识库、mcp.json"}, "cow-data": {"type": "path", "desc": "数据目录：config.json、运行日志、凭据"}}
+},
+{
+  "appid": 306,
+  "appname": "meilisearch",
+  "apptitle": "Meilisearch",
+  "apptype": "Database",
+  "appTypeCN": "数据库",
+  "appversion": [
+    {"m_version":"1","s_version":["58.0"]}
+  ],
+  "appdesc": "Meilisearch 是用 Rust 写的开源搜索引擎，提供开箱即用的全文检索、拼写容错、同义词与混合语义搜索，毫秒级响应；内置 Web 管理界面，可自助建索引、导入文档、在线搜索调试。",
+  "appstatus": 1,
+  "icon": "",
+  "sort": 0,
+  "home": "https://github.com/meilisearch/meilisearch",
+  "help": "https://www.meilisearch.com/docs/learn/self_hosted/getting_started_with_docker",
+  "cpu": 0,
+  "mem": 0,
+  "disk": 10240,
+  "updateat": 1795657000,
+  "installed": false,
+  "reuse": true,
+  "depend": null,
+  "field": [
+    {"attr":"domain","name":"域名","type":"textarea","default":"","suffix":"浏览器访问的域名,非必填","unit":""},
+    {"attr":"allow_access","name":"允许外部访问","type":"checkbox","default":true,"suffix":"允许直接通过主机IP+端口访问","unit":""},
+    {"attr":"meili_port","name":"Web端口","type":"number","default":7700,"suffix":"浏览器打开这个端口即可进入 Web 管理界面,业务程序也调用这个端口","unit":""},
+    {"attr":"meili_master_key","name":"API 密钥","type":"password","default":"meiliMasterKey3nB7xQ2wZrT5vYk","suffix":"必填,至少16位;业务程序调用 API 时作为 Bearer Token,请妥善保管","unit":""},
+    {"attr":"cpus","name":"cpu核心数限制","type":"number","default":0,"suffix":"0为不限制,最大可用核心数为: ","unit":""},
+    {"attr":"memory_limit","name":"内存限制","type":"number","default":0,"suffix":"0为不限制,最大可用内存为: ","unit":""}
+  ],
+  "env": [
+    {"key":"version","type":"string","default":null,"desc":"版本号"},
+    {"key":"meili_port","type":"port","default":7700,"desc":"Web端口"},
+    {"key":"meili_master_key","type":"password","default":null,"desc":"API 密钥"},
+    {"key":"app_path","type":"path","default":null,"desc":"应用数据目录"},
+    {"key":"host_ip","type":"string","default":null,"desc":"主机IP"},
+    {"key":"cpus","type":"number","default":null,"desc":"cpu核心数限制"},
+    {"key":"memory_limit","type":"number","default":null,"desc":"内存限制"}
+  ],
+  "volumes": {"data": {"type": "path", "desc": "索引与文档数据目录"}}
 }
 ]

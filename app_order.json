@@ -308,5 +308,6 @@
   "gsuidcore",
   "deepseek_harness",
   "laya",
-  "cowagent"
+  "cowagent",
+  "meilisearch"
 ]
