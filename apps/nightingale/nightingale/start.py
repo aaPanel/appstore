@@ -1,0 +1,89 @@
+import json
+import os
+import shutil
+import signal
+import subprocess
+import tempfile
+import time
+import tomllib
+from http.client import HTTPConnection
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+def request(method, path, body, token=None):
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    conn = HTTPConnection("127.0.0.1", 17000, timeout=10)
+    try:
+        conn.request(method, "/api/n9e/" + path, json.dumps(body) if body is not None else None, headers)
+        result = json.load(conn.getresponse())
+        if result.get("err"):
+            raise RuntimeError("Nightingale account initialization failed")
+        return result.get("dat")
+    finally:
+        conn.close()
+
+
+os.chdir("/app")
+db = Path("data/n9e.db")
+password = os.environ.pop("N9E_INITIAL_PASSWORD", "")
+config = Path("etc/config.toml")
+settings = config.read_text().replace('DSN = "n9e.db"', 'DSN = "data/n9e.db"')
+settings = settings.replace("PProf = true", "PProf = false")
+settings = settings.replace("ExposeMetrics = true", "ExposeMetrics = false")
+settings = settings.replace("PromQuerier = true", "PromQuerier = false")
+settings = settings.replace("AlertDetail = true", "AlertDetail = false")
+anonymous = tomllib.loads(settings)["Center"]["AnonymousAccess"]
+if anonymous["PromQuerier"] is not False or anonymous["AlertDetail"] is not False:
+    raise RuntimeError("Expected authenticated queries and alert details")
+if 'DSN = "data/n9e.db"' not in settings:
+    raise RuntimeError("Unexpected SQLite configuration")
+
+# Initialize a fresh database on loopback only. Publish it after rotating
+# the factory password, so an interrupted first boot can safely retry.
+if not db.exists():
+    url = os.environ.get("N9E_SITE_URL", "")
+    if url and (urlsplit(url).scheme not in ("http", "https") or not urlsplit(url).hostname):
+        raise RuntimeError("Expected a site URL beginning with http:// or https://")
+    if len(password) < 16:
+        raise RuntimeError("Set an initial administrator password of at least 16 characters")
+    if 'Host = "0.0.0.0"' not in settings:
+        raise RuntimeError("Unexpected HTTP configuration")
+    with tempfile.TemporaryDirectory(dir="data") as tmp:
+        staged = Path(tmp) / "n9e.db"
+        local = settings.replace('Host = "0.0.0.0"', 'Host = "127.0.0.1"')
+        conf = shutil.copytree("etc", Path(tmp) / "etc")
+        (conf / "config.toml").write_text(local.replace('DSN = "data/n9e.db"', f'DSN = "{staged}"'))
+        # PID 1 needs an explicit handler. Do not wait for a stalled child on timeout.
+        signal.signal(signal.SIGALRM, lambda *_: os._exit(124))
+        signal.alarm(90)
+        with subprocess.Popen(["./n9e", "-configs", str(conf)], stdout=subprocess.PIPE, text=True) as server:
+            try:
+                # Read the bootstrap credential privately from the first start.
+                prefix = "username/password: root/"
+                old = next(line.strip()[len(prefix):] for line in server.stdout if line.startswith(prefix))
+                for attempt in range(50):
+                    try:
+                        auth = request("POST", "auth/login", {"username": "root", "password": old})
+                        break
+                    except ConnectionRefusedError:
+                        if attempt == 49:
+                            raise
+                        time.sleep(0.1)
+                if url:
+                    site = json.loads(request("GET", "site-info", None))
+                    site["site_url"] = url.rstrip("/")
+                    request("PUT", "config", {"ckey": "site_info", "cval": json.dumps(site)}, auth["access_token"])
+                request("PUT", "self/password", {"oldpass": old, "newpass": password}, auth["access_token"])
+            finally:
+                server.terminate()
+                server.communicate()
+        signal.alarm(0)
+        if server.returncode != 0:
+            raise RuntimeError("Nightingale did not shut down cleanly")
+        staged.replace(db)
+
+config.write_text(settings)
+os.execv("./n9e", ["./n9e"])

@@ -1,0 +1,142 @@
+{
+    "appid": 307,
+    "appname": "nightingale",
+    "apptitle": "夜莺监控 (Nightingale)",
+    "apptype": "DevOps",
+    "appTypeCN": "DevOps",
+    "appversion": [
+        {
+            "m_version": "9",
+            "s_version": [
+                "4.0"
+            ]
+        }
+    ],
+    "appdesc": "夜莺（n9e）是一款开源、自托管的告警平台，可接入 Prometheus、Loki、Elasticsearch 和 SQL 数据库，统一管理告警规则、处理事件并分派通知。单机部署内置 SQLite 和时序数据库。",
+    "appstatus": 1,
+    "icon": "",
+    "sort": 307,
+    "home": "https://n9e.io/",
+    "help": "https://n9e.io/zh/docs/install/docker-compose",
+    "cpu": 0,
+    "mem": 0,
+    "disk": 10240,
+    "updateat": 1797079605,
+    "installed": false,
+    "reuse": true,
+    "depend": null,
+    "field": [
+        {
+            "attr": "domain",
+            "name": "域名",
+            "type": "textarea",
+            "default": "",
+            "suffix": "浏览器访问的域名,非必填",
+            "unit": ""
+        },
+        {
+            "attr": "allow_access",
+            "name": "允许外部访问",
+            "type": "checkbox",
+            "default": false,
+            "suffix": "默认仅监听本机。建议配置 HTTPS 反向代理后访问。",
+            "unit": ""
+        },
+        {
+            "attr": "web_http_port",
+            "name": "端口",
+            "type": "number",
+            "default": 17000,
+            "suffix": "",
+            "unit": ""
+        },
+        {
+            "attr": "n9e_initial_password",
+            "name": "root 初始密码",
+            "type": "password",
+            "default": "",
+            "suffix": "首次启动必填，至少 16 位。已有数据库的密码请登录夜莺后修改。",
+            "unit": ""
+        },
+        {
+            "attr": "n9e_site_url",
+            "name": "夜莺访问地址",
+            "type": "text",
+            "default": "",
+            "suffix": "用于告警通知链接，例如 https://n9e.example.com。也可在夜莺站点设置中配置。",
+            "unit": ""
+        },
+        {
+            "attr": "cpus",
+            "name": "cpu核心数限制",
+            "type": "number",
+            "default": 0,
+            "suffix": "0为不限制,最大可用核心数为: ",
+            "unit": ""
+        },
+        {
+            "attr": "memory_limit",
+            "name": "内存限制",
+            "type": "number",
+            "default": 0,
+            "suffix": "0为不限制,最大可用内存为: ",
+            "unit": ""
+        }
+    ],
+    "env": [
+        {
+            "key": "version",
+            "type": "string",
+            "default": null,
+            "desc": "版本号"
+        },
+        {
+            "key": "web_http_port",
+            "type": "port",
+            "default": 17000,
+            "desc": "web端口"
+        },
+        {
+            "key": "n9e_initial_password",
+            "type": "password",
+            "default": null,
+            "desc": "root 初始密码"
+        },
+        {
+            "key": "n9e_site_url",
+            "type": "string",
+            "default": null,
+            "desc": "用于通知链接的站点地址"
+        },
+        {
+            "key": "app_path",
+            "type": "path",
+            "default": null,
+            "desc": "应用数据目录"
+        },
+        {
+            "key": "host_ip",
+            "type": "string",
+            "default": null,
+            "desc": "主机IP"
+        },
+        {
+            "key": "cpus",
+            "type": "number",
+            "default": null,
+            "desc": "cpu核心数限制"
+        },
+        {
+            "key": "memory_limit",
+            "type": "number",
+            "default": null,
+            "desc": "内存限制"
+        }
+    ],
+    "volumes": {
+        "data": {
+            "type": "path",
+            "desc": "SQLite 数据库和时序数据"
+        }
+    }
+}
