@@ -12,7 +12,7 @@
             ]
         }
     ],
-    "appdesc": "夜莺（n9e）是一款开源、自托管的告警平台，可接入 Prometheus、Loki、Elasticsearch 和 SQL 数据库，统一管理告警规则、处理事件并分派通知。单机部署内置 SQLite 和时序数据库。",
+    "appdesc": "夜莺监控（n9e）是开源监控告警专家。接入已有的 Prometheus、VictoriaMetrics、Elasticsearch 和 ClickHouse，统一管理告警规则、降噪和通知分发。内置 AI Agent 可编写规则、排查未触发原因并生成告警摘要。单机版内置 SQLite 和时序数据库。",
     "appstatus": 1,
     "icon": "",
     "sort": 307,
