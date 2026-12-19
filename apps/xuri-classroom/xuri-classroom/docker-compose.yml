@@ -1,0 +1,65 @@
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=256M
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-xuri_classroom}
+      MYSQL_USER: ${MYSQL_USER:-xuri}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?MYSQL_ROOT_PASSWORD is required}
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    labels:
+      createdBy: "bt_apps"
+    networks:
+      - xuri_net
+
+  xuri-classroom:
+    image: ${IMAGE_REPO:-ghcr.io/hermannmayer/xuri-classroom}:${VERSION:-2.12.8}
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: ${CPUS:-0}
+          memory: ${MEMORY_LIMIT:-0}
+    ports:
+      - ${HOST_IP:-0.0.0.0}:${WEB_HTTP_PORT:-1991}:8080
+    environment:
+      TZ: Asia/Shanghai
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-xuri_classroom}?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-xuri}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}
+      SK_JWT_SECRET: ${SK_JWT_SECRET:?SK_JWT_SECRET is required}
+      SK_WEB_SPA_ENABLED: "true"
+      FILE_STORAGE_LOCAL_ROOT_PATH: /app/files
+      JAVA_TOOL_OPTIONS: "-Xmx768m"
+    volumes:
+      - ./data/files:/app/files
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/system >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+    labels:
+      createdBy: "bt_apps"
+    networks:
+      - xuri_net
+
+networks:
+  xuri_net:
+    driver: bridge

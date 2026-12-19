@@ -1,0 +1,200 @@
+{
+  "appid": 307,
+  "appname": "xuri-classroom",
+  "apptitle": "旭日云课堂",
+  "apptype": "BuildWebsite",
+  "appTypeCN": "建站",
+  "appversion": [
+    {
+      "m_version": "2.12.8",
+      "s_version": []
+    }
+  ],
+  "appdesc": "旭日云课堂（开源职教考评与题库系统），支持题库管理、在线考试、自动阅卷、成绩分析与 AI 辅助出题。内置 MySQL 8.0，开箱即用。演示站：https://exem.1618030.xyz | 协议：AGPL-3.0",
+  "appstatus": 1,
+  "icon": "",
+  "sort": 307,
+  "home": "https://github.com/Hermannmayer/xuri-classroom",
+  "help": "https://hermannmayer.github.io/xuri-classroom/",
+  "cpu": 0,
+  "mem": 0,
+  "disk": 10240,
+  "updateat": 1797654600,
+  "installed": false,
+  "reuse": true,
+  "depend": null,
+  "field": [
+    {
+      "attr": "domain",
+      "name": "域名",
+      "type": "textarea",
+      "default": "",
+      "suffix": "浏览器访问的域名，非必填",
+      "unit": ""
+    },
+    {
+      "attr": "allow_access",
+      "name": "允许外部访问",
+      "type": "checkbox",
+      "default": true,
+      "suffix": "允许直接通过主机 IP + 端口访问；如果您设置了域名请取消勾选",
+      "unit": ""
+    },
+    {
+      "attr": "web_http_port",
+      "name": "Web 端口",
+      "type": "number",
+      "default": 1991,
+      "suffix": "宿主机映射端口（容器端口为 8080）",
+      "unit": ""
+    },
+    {
+      "attr": "image_repo",
+      "name": "应用镜像地址",
+      "type": "text",
+      "default": "ghcr.io/hermannmayer/xuri-classroom",
+      "suffix": "国内服务器加速可改为 ghcr.nju.edu.cn/hermannmayer/xuri-classroom",
+      "unit": ""
+    },
+    {
+      "attr": "mysql_database",
+      "name": "数据库名",
+      "type": "text",
+      "default": "xuri_classroom",
+      "suffix": "内置 MySQL 8.0 默认数据库名",
+      "unit": ""
+    },
+    {
+      "attr": "mysql_user",
+      "name": "数据库用户名",
+      "type": "text",
+      "default": "xuri",
+      "suffix": "内置 MySQL 8.0 应用账户",
+      "unit": ""
+    },
+    {
+      "attr": "mysql_password",
+      "name": "数据库密码",
+      "type": "password",
+      "default": "",
+      "suffix": "应用连接 MySQL 的密码，请务必设置强密码（支持随机生成）",
+      "unit": ""
+    },
+    {
+      "attr": "mysql_root_password",
+      "name": "MySQL Root 密码",
+      "type": "password",
+      "default": "",
+      "suffix": "内置 MySQL 8.0 的 root 密码（支持随机生成）",
+      "unit": ""
+    },
+    {
+      "attr": "sk_jwt_secret",
+      "name": "JWT 签名密钥",
+      "type": "password",
+      "default": "",
+      "suffix": "登录令牌签名密钥，建议 32 位以上随机字符串",
+      "unit": ""
+    },
+    {
+      "attr": "cpus",
+      "name": "CPU 核心数限制",
+      "type": "number",
+      "default": 0,
+      "suffix": "0 为不限制，最大可用核心数为：",
+      "unit": ""
+    },
+    {
+      "attr": "memory_limit",
+      "name": "内存限制",
+      "type": "number",
+      "default": 0,
+      "suffix": "0 为不限制，最大可用内存为：",
+      "unit": "MB"
+    }
+  ],
+  "env": [
+    {
+      "key": "version",
+      "type": "string",
+      "default": "2.12.8",
+      "desc": "应用版本号"
+    },
+    {
+      "key": "image_repo",
+      "type": "text",
+      "default": "ghcr.io/hermannmayer/xuri-classroom",
+      "desc": "应用镜像地址（国内加速可填 ghcr.nju.edu.cn/hermannmayer/xuri-classroom）"
+    },
+    {
+      "key": "web_http_port",
+      "type": "port",
+      "default": 1991,
+      "desc": "Web 访问端口"
+    },
+    {
+      "key": "mysql_database",
+      "type": "database",
+      "default": "xuri_classroom",
+      "desc": "数据库名"
+    },
+    {
+      "key": "mysql_user",
+      "type": "username",
+      "default": "xuri",
+      "desc": "数据库用户名"
+    },
+    {
+      "key": "mysql_password",
+      "type": "password",
+      "default": null,
+      "desc": "数据库密码"
+    },
+    {
+      "key": "mysql_root_password",
+      "type": "password",
+      "default": null,
+      "desc": "MySQL Root 密码"
+    },
+    {
+      "key": "sk_jwt_secret",
+      "type": "password",
+      "default": null,
+      "desc": "JWT 签名密钥"
+    },
+    {
+      "key": "app_path",
+      "type": "path",
+      "default": null,
+      "desc": "应用数据目录"
+    },
+    {
+      "key": "host_ip",
+      "type": "string",
+      "default": "0.0.0.0",
+      "desc": "主机监听 IP"
+    },
+    {
+      "key": "cpus",
+      "type": "number",
+      "default": 0,
+      "desc": "CPU 核心数限制"
+    },
+    {
+      "key": "memory_limit",
+      "type": "number",
+      "default": 0,
+      "desc": "内存限制"
+    }
+  ],
+  "volumes": {
+    "mysql": {
+      "type": "path",
+      "desc": "MySQL 8.0 数据目录（./data/mysql）"
+    },
+    "files": {
+      "type": "path",
+      "desc": "题库与上传文件存储目录（./data/files）"
+    }
+  }
+}
